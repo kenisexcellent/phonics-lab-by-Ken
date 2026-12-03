@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhonicsLab 語音實驗室｜自然發音互動學習平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+            },
+            accent: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .soft-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .soft-card:hover {
+      box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.12);
+    }
+    .phonics-tag {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .phonics-tag:hover {
+      transform: translateY(-1px);
+    }
+    .phonics-tag.active {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      border-color: #4F46E5;
+      box-shadow: 0 6px 14px -3px rgba(79, 70, 229, 0.35);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .recording-ring {
+      animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-700 overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 max-w-xs sm:max-w-sm">
+    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-msg">提示訊息</span>
+  </div>
+
+  <!-- 1. 導覽列 (Navbar) -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <a href="#hero" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-lg font-extrabold tracking-tight text-slate-900">Phonics<span class="text-indigo-600">Lab</span></span>
+            <span class="text-[11px] font-medium text-slate-500">英語自然發音實驗室</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-7" aria-label="主導覽列">
+          <a href="#features" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">核心特色</a>
+          <a href="#phonics-lab" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">74 組發音庫</a>
+          <a href="#practice-studio" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">口說錄音評測</a>
+          <a href="#phonics-lab" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm hover:shadow transition-all duration-200">
+            <span>開始免費練習</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1.5 shadow-md">
+      <a href="#features" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">核心特色</a>
+      <a href="#phonics-lab" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">74 組發音庫</a>
+      <a href="#practice-studio" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">口說錄音評測</a>
+      <a href="#phonics-lab" class="mobile-nav-link block text-center mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl">開始免費練習</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. 首屏主視覺 (Hero Section) -->
+    <section id="hero" class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24">
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100/70 via-slate-50 to-emerald-50/50"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              專為學生打造的自然發音互動訓練站
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.18]">
+              看見字母就會唸，<br />
+              用<span class="text-indigo-600">科學評測</span>練出流利口說
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              完整收錄 <strong class="text-slate-900">74 組核心自然發音組合</strong>，點選標籤立即生成 10 個以上精選例字與標準示範音，搭配 3～8 秒短秒數錄音與 <strong class="text-slate-900">30–100 分即時準確度回饋</strong>，讓每次開口都有感進步。
+            </p>
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <a href="#phonics-lab" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200">
+                <span>探索 74 組發音標籤</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+                </svg>
+              </a>
+              <a href="#practice-studio" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-6 py-3.5 rounded-xl border border-slate-200 shadow-sm transition-all duration-200">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+                <span>直接體驗短秒數錄音</span>
+              </a>
+            </div>
+            <!-- Compact Stats -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-md">
+              <div>
+                <div class="text-2xl font-extrabold text-slate-900">74+</div>
+                <div class="text-xs text-slate-500 mt-0.5">自然發音組合</div>
+              </div>
+              <div>
+                <div class="text-2xl font-extrabold text-slate-900">880+</div>
+                <div class="text-xs text-slate-500 mt-0.5">精選實用例字</div>
+              </div>
+              <div>
+                <div class="text-2xl font-extrabold text-emerald-600">30–100</div>
+                <div class="text-xs text-slate-500 mt-0.5">10 分級距評測</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Visual Showcase -->
+          <div class="lg:col-span-6">
+            <div class="relative">
+              <div class="absolute -inset-2 bg-gradient-to-tr from-indigo-200/50 via-transparent to-emerald-200/50 rounded-3xl blur-xl -z-10"></div>
+              <div class="soft-card rounded-3xl p-6 sm:p-7 space-y-5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-sm font-bold tracking-wide">oi</span>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900">雙母音 /ɔɪ/ 示範卡片</div>
+                      <div class="text-xs text-slate-500">點擊右側喇叭即時試聽</div>
+                    </div>
+                  </div>
+                  <button id="hero-demo-speak" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    試聽 coin
+                  </button>
+                </div>
+
+                <!-- Sample Word Showcase -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100 flex items-center justify-between gap-4">
+                  <div>
+                    <div class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                      c<span class="text-indigo-600 underline decoration-indigo-300 decoration-4 underline-offset-4">oi</span>n
+                    </div>
+                    <div class="text-sm text-slate-500 mt-1">硬幣 · /kɔɪn/</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                      <span>發音準確度</span>
+                      <span class="text-base">90 分</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">級距 10 分 · 30~100</div>
+                  </div>
+                </div>
+
+                <!-- Visual Waveform Bars -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span>即時語音波紋回饋</span>
+                    <span class="text-emerald-600 font-semibold">圓唇滑動音清晰！</span>
+                  </div>
+                  <div class="h-12 bg-slate-900 rounded-xl px-4 flex items-center justify-between gap-1.5" aria-hidden="true">
+                    <span class="w-1.5 h-3 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-9 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-10 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-7 bg-emerald-300 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-8 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-10 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-6 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-4 bg-indigo-300 rounded-full"></span>
+                    <span class="w-1.5 h-7 bg-emerald-400 rounded-full"></span>
+                    <span class="w-1.5 h-5 bg-indigo-400 rounded-full"></span>
+                    <span class="w-1.5 h-3 bg-indigo-400 rounded-full"></span>
+                  </div>
+                </div>
+
+                <!-- Quick Preview Pills -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="text-xs text-slate-400 mr-1">熱門練習：</span>
+                  <button type="button" data-quick-tag="oi" class="quick-tag-btn text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">oi /ɔɪ/</button>
+                  <button type="button" data-quick-tag="th_unvoiced" class="quick-tag-btn text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">th /θ/</button>
+                  <button type="button" data-quick-tag="a_e" class="quick-tag-btn text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">a_e /eɪ/</button>
+                  <button type="button" data-quick-tag="igh" class="quick-tag-btn text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">igh /aɪ/</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 核心特色/服務介紹 (3 欄卡片 + SVG 圖示) -->
+    <section id="features" class="py-16 sm:py-20 bg-white border-y border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Why PhonicsLab</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">三步驟建立母語級語感</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-3">把複雜的自然發音規則拆解成視覺化標籤與短秒數口說挑戰，每天 5 分鐘就能穩定累積發音實力。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Card 1 -->
+          <article class="soft-card rounded-2xl p-7 hover:-translate-y-1">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">74 組自然發音全收錄</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              完整涵蓋短長母音、母音組合、雙母音、R 控母音、複合子音與常見字尾，分類標籤一鍵切換，快速定位弱點音組。
+            </p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="soft-card rounded-2xl p-7 hover:-translate-y-1">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">自動生成 10+ 精選例字</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              點選任一發音組合即刻生成 12 個真實例字，自動標色發音字母、附中文釋義與一鍵真人語音示範，加深見字讀音印象。
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="soft-card rounded-2xl p-7 hover:-translate-y-1">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">短秒數錄音與分級評測</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              內建 3、5、8 秒短錄音與即時波紋回放，並依發音準確度給予 30 至 100 分（每 10 分一級距）具體改善建議。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 74 組自然發音組合標籤庫與例字生成器 -->
+    <section id="phonics-lab" class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Phonics Tag Library</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">自然發音組合庫（共 <span id="total-tag-count">74</span> 組）</h2>
+            <p class="text-sm text-slate-600 mt-1.5">點選任意發音標籤，下方將自動生成 10 個以上對應例字，並可一鍵帶入右側錄音室跟讀評測。</p>
+          </div>
+          <!-- Search input -->
+          <div class="relative w-full md:w-72">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="tag-search" type="text" placeholder="搜尋發音組合（如 oi, sh, tion）" class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all" />
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="category-filters" class="flex flex-wrap gap-2" role="tablist" aria-label="發音分類篩選">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- 74+ Clickable Tags Container -->
+        <div class="soft-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3.5">
+            <span id="visible-tag-summary" class="text-xs font-semibold text-slate-500">顯示全部 74 組發音組合</span>
+            <button id="random-tag-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              隨機抽一組
+            </button>
+          </div>
+          <div id="phonics-tags-grid" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+            <!-- 74 clickable tags rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Main Workspace: Generated Words (Left 7 cols) + Short Recording & Scoring Studio (Right 5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <!-- Left: Generated 10+ Example Words Panel -->
+          <div class="lg:col-span-7 soft-card rounded-2xl p-6 space-y-5">
+            <!-- Selected Phonics Header -->
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
+              <div class="flex items-center gap-3.5">
+                <div id="selected-badge" class="min-w-[3.5rem] h-14 px-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-sm">oi</div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="selected-title" class="text-lg sm:text-xl font-bold text-slate-900">雙母音 oi</h3>
+                    <span id="selected-ipa" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-mono font-semibold">/ɔɪ/</span>
+                    <span id="selected-category-pill" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold">雙母音</span>
+                  </div>
+                  <p id="selected-tip" class="text-xs sm:text-sm text-slate-600 mt-1">口型提示：先圓唇發 /ɔ/ 再平滑滑向 /ɪ/，像中文「歐衣」連讀。</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="shuffle-words-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                  </svg>
+                  重新排序
+                </button>
+                <button id="speak-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                  </svg>
+                  連續朗讀
+                </button>
+              </div>
+            </div>
+
+            <!-- Word Count Bar -->
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>已自動生成 <strong id="word-count-label" class="text-indigo-600">12</strong> 個對應例字（點擊單字卡片可切換為右側錄音目標）</span>
+              <span class="hidden sm:inline text-slate-400">點選喇叭收聽美式發音</span>
+            </div>
+
+            <!-- 12 Generated Word Cards -->
+            <div id="words-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Right: Short-Duration Recording & Pronunciation Scoring Studio -->
+          <div id="practice-studio" class="lg:col-span-5 soft-card rounded-2xl p-6 space-y-5 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Speaking Studio</span>
+                <h3 class="text-lg font-extrabold text-slate-900">短秒數錄音與發音評測</h3>
+              </div>
+              <!-- Duration Selector -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold" role="group" aria-label="錄音秒數設定">
+                <button type="button" data-duration="3" class="duration-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all">3 秒</button>
+                <button type="button" data-duration="5" class="duration-btn px-2.5 py-1 rounded-lg bg-white text-indigo-600 shadow-sm transition-all">5 秒</button>
+                <button type="button" data-duration="8" class="duration-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all">8 秒</button>
+              </div>
+            </div>
+
+            <!-- Target Word Box -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">目前跟讀目標</div>
+                <div id="target-word-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">coin</div>
+                <div id="target-word-zh" class="text-xs text-slate-500 mt-0.5">硬幣 · 目標音組 oi (/ɔɪ/)</div>
+              </div>
+              <button id="target-speak-btn" type="button" class="shrink-0 w-11 h-11 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors" title="播放示範發音">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Live Audio Waveform Canvas -->
+            <div class="relative rounded-2xl bg-slate-900 p-3 overflow-hidden">
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-1">
+                <span id="record-status-text" class="flex items-center gap-1.5">
+                  <span id="record-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                  準備就緒，點擊下方麥克風開始
+                </span>
+                <span id="record-timer" class="font-mono font-bold text-slate-200">0.0 / 5.0s</span>
+              </div>
+              <canvas id="waveform-canvas" class="w-full h-20 block rounded-lg"></canvas>
+            </div>
+
+            <!-- Record & Playback Controls -->
+            <div class="flex items-center justify-center gap-4">
+              <div class="relative">
+                <span id="record-pulse" class="hidden absolute inset-0 rounded-full bg-rose-500 recording-ring"></span>
+                <button id="record-btn" type="button" class="relative z-10 inline-flex items-center gap-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all duration-200">
+                  <svg id="mic-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                  </svg>
+                  <span id="record-btn-label">開始短秒數錄音</span>
+                </button>
+              </div>
+              <button id="playback-btn" type="button" disabled class="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-full border border-slate-200 bg-white text-slate-600 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span>回放</span>
+              </button>
+            </div>
+
+            <!-- Demo Simulation Helper (always usable even without mic permissions) -->
+            <div class="text-center">
+              <button id="simulate-record-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-indigo-600 underline underline-offset-4 transition-colors">
+                沒有麥克風？點此模擬短秒數錄音與評分流程
+              </button>
+            </div>
+
+            <!-- Pronunciation Accuracy Score Card (30~100, step 10) -->
+            <div id="score-panel" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">發音準確度回饋（級距 10 分｜全距 30–100）</div>
+                  <div id="score-tier-title" class="text-base font-bold text-slate-800 mt-0.5">尚未評測，請錄音唸出單字</div>
+                </div>
+                <div id="score-badge" class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex flex-col items-center justify-center shadow-sm shrink-0">
+                  <span id="score-value" class="text-2xl font-extrabold text-slate-400">--</span>
+                  <span class="text-[10px] font-semibold text-slate-400">分</span>
+                </div>
+              </div>
+
+              <!-- 8-Step Scale Bar: 30, 40, 50, 60, 70, 80, 90, 100 -->
+              <div class="space-y-1.5">
+                <div id="score-segments" class="grid grid-cols-8 gap-1.5" aria-label="30至100分級距量表">
+                  <!-- Rendered by JS -->
+                </div>
+                <div class="grid grid-cols-8 gap-1.5 text-center text-[10px] font-mono text-slate-400">
+                  <span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
+                </div>
+              </div>
+
+              <!-- Feedback & Transcript -->
+              <div id="score-feedback" class="text-xs sm:text-sm text-slate-600 bg-white rounded-xl p-3 border border-slate-100 leading-relaxed">
+                完成錄音後，系統將依據語音辨識結果與聲音清晰度，給出 30～100 分（每 10 分一級距）的專屬發音建議。
+              </div>
+              <div id="recognized-row" class="hidden text-xs text-slate-500 flex items-center justify-between px-1">
+                <span>辨識結果：<strong id="recognized-text" class="text-slate-800 font-mono"></strong></span>
+                <span id="eval-method-badge" class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-600 text-[10px] font-semibold">語音比對</span>
+              </div>
+            </div>
+
+            <!-- Recent Practice History -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-600">最近練習紀錄</span>
+                <button id="clear-history-btn" type="button" class="text-[11px] text-slate-400 hover:text-slate-600 transition-colors">清除紀錄</button>
+              </div>
+              <div id="history-list" class="space-y-1.5 max-h-32 overflow-y-auto custom-scrollbar text-xs text-slate-400">
+                <p class="py-1">尚無錄音紀錄，試著唸出第一個單字吧！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="bg-white border-t border-slate-200/80 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">PhonicsLab 英語自然發音實驗室</span>
+        <span>·</span>
+        <span>74 組發音規則 × 即時短錄音評測</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#features" class="hover:text-indigo-600 transition-colors">核心特色</a>
+        <a href="#phonics-lab" class="hover:text-indigo-600 transition-colors">發音組合庫</a>
+        <a href="#practice-studio" class="hover:text-indigo-600 transition-colors">口說錄音室</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 74 組自然發音組合完整資料庫（每組 12 個真實精選例字，共 888 字）
+    // =========================================================================
+    const PHONICS_DATA = [
+      // --- 1. 短母音 Short Vowels (5) ---
+      { id: 'short_a', label: 'a', ipa: '/æ/', category: '短母音', title: '短母音 a', tip: '嘴巴張大呈扁平狀，舌尖輕抵下齒背，發出清脆的「蝴蝶音」。', match: 'a', words: [['cat','貓'],['hat','帽子'],['map','地圖'],['bag','袋子'],['dad','爸爸'],['jam','果醬'],['fan','電扇'],['cap','鴨舌帽'],['pan','平底鍋'],['hand','手'],['lamp','檯燈'],['camp','露營']] },
+      { id: 'short_e', label: 'e', ipa: '/ɛ/', category: '短母音', title: '短母音 e', tip: '嘴角微向兩側拉開，上下齒約留一指寬，短促發出 /ɛ/。', match: 'e', words: [['bed','床'],['red','紅色'],['pen','原子筆'],['ten','十'],['hen','母雞'],['net','網子'],['web','蜘蛛網'],['pet','寵物'],['desk','書桌'],['vest','背心'],['bell','鈴鐺'],['tent','帳篷']] },
+      { id: 'short_i', label: 'i', ipa: '/ɪ/', category: '短母音', title: '短母音 i', tip: '嘴唇放鬆微張，聲音短促有力，不要拉長成 /i/。', match: 'i', words: [['pig','豬'],['big','大的'],['sit','坐'],['pin','大頭針'],['lip','嘴唇'],['six','六'],['kid','小孩'],['fin','魚鰭'],['milk','牛奶'],['gift','禮物'],['swim','游泳'],['hill','小山丘']] },
+      { id: 'short_o', label: 'o', ipa: '/ɑ/', category: '短母音', title: '短母音 o', tip: '嘴巴自然張開呈橢圓形，舌頭放低向後微縮。', match: 'o', words: [['dog','狗'],['hot','熱的'],['box','箱子'],['pot','鍋子'],['top','頂端'],['fox','狐狸'],['log','原木'],['mop','拖把'],['frog','青蛙'],['clock','時鐘'],['sock','襪子'],['pond','池塘']] },
+      { id: 'short_u', label: 'u', ipa: '/ʌ/', category: '短母音', title: '短母音 u', tip: '嘴巴微張放鬆，從喉嚨中央短促送出聲音。', match: 'u', words: [['sun','太陽'],['cup','杯子'],['bus','公車'],['bug','蟲子'],['rug','小地毯'],['nut','堅果'],['hug','擁抱'],['mud','泥巴'],['duck','鴨子'],['jump','跳躍'],['drum','鼓'],['plum','李子']] },
+
+      // --- 2. 長母音 Magic E (5) ---
+      { id: 'a_e', label: 'a_e', ipa: '/eɪ/', category: '長母音', title: '長母音 a_e', tip: '字尾 e 不發音，讓前面的 a 唸出字母本身名稱 /eɪ/。', match: 'a', words: [['cake','蛋糕'],['lake','湖泊'],['name','名字'],['game','遊戲'],['tape','膠帶'],['gate','大門'],['wave','海浪'],['late','遲到'],['plate','盤子'],['snake','蛇'],['grape','葡萄'],['whale','鯨魚']] },
+      { id: 'i_e', label: 'i_e', ipa: '/aɪ/', category: '長母音', title: '長母音 i_e', tip: '字尾 e 不發音，讓前面的 i 唸出字母名稱 /aɪ/。', match: 'i', words: [['bike','腳踏車'],['kite','風箏'],['time','時間'],['line','線條'],['nine','九'],['five','五'],['pine','松樹'],['ride','騎乘'],['smile','微笑'],['slide','溜滑梯'],['prize','獎品'],['white','白色']] },
+      { id: 'o_e', label: 'o_e', ipa: '/oʊ/', category: '長母音', title: '長母音 o_e', tip: '雙唇圓起並向前收束，唸出字母 o 的長音 /oʊ/。', match: 'o', words: [['home','家'],['bone','骨頭'],['nose','鼻子'],['rose','玫瑰'],['rope','繩子'],['cone','甜筒'],['note','筆記'],['hole','洞'],['stone','石頭'],['phone','電話'],['globe','地球儀'],['smoke','煙霧']] },
+      { id: 'u_e', label: 'u_e', ipa: '/ju/ /u/', category: '長母音', title: '長母音 u_e', tip: '字尾 e 不發音，u 依前面子音發 /ju/ 或 /u/。', match: 'u', words: [['cube','立方體'],['tube','管子'],['cute','可愛的'],['mute','靜音'],['tune','曲調'],['mule','騾子'],['June','六月'],['flute','長笛'],['rule','規則'],['huge','巨大的'],['fuse','保險絲'],['duke','公爵']] },
+      { id: 'e_e', label: 'e_e', ipa: '/i/', category: '長母音', title: '長母音 e_e', tip: '嘴角向兩旁微笑拉開，發出長而清晰的 /i/。', match: 'e', words: [['theme','主題'],['these','這些'],['eve','前夕'],['gene','基因'],['scene','場景'],['Pete','彼特'],['athlete','運動員'],['complete','完成'],['concrete','具體的'],['extreme','極端的'],['stampede','蜂擁'],['trapeze','高空鞦韆']] },
+
+      // --- 3. 母音組合 Vowel Teams (14) ---
+      { id: 'ai', label: 'ai', ipa: '/eɪ/', category: '母音組合', title: '母音組合 ai', tip: '兩個母音一起出現，通常發第一個母音 a 的長音 /eɪ/，多出現在字中。', match: 'ai', words: [['rain','下雨'],['train','火車'],['tail','尾巴'],['mail','郵件'],['sail','航行'],['nail','釘子'],['pail','水桶'],['paint','油漆'],['chain','鏈條'],['brain','大腦'],['snail','蝸牛'],['wait','等待']] },
+      { id: 'ay', label: 'ay', ipa: '/eɪ/', category: '母音組合', title: '母音組合 ay', tip: '發長音 /eɪ/，通常出現在單字字尾位置。', match: 'ay', words: [['day','日子'],['play','玩耍'],['say','說'],['way','道路'],['may','五月'],['pay','付款'],['stay','停留'],['tray','托盤'],['clay','黏土'],['gray','灰色'],['spray','噴霧'],['pray','祈禱']] },
+      { id: 'ee', label: 'ee', ipa: '/i/', category: '母音組合', title: '母音組合 ee', tip: '雙唇向兩側拉開微笑，發出穩定飽滿的長音 /i/。', match: 'ee', words: [['bee','蜜蜂'],['tree','樹'],['see','看見'],['feet','雙腳'],['green','綠色'],['sleep','睡覺'],['sheep','綿羊'],['queen','皇后'],['teeth','牙齒'],['wheel','輪子'],['sweet','甜的'],['seed','種子']] },
+      { id: 'ea', label: 'ea', ipa: '/i/', category: '母音組合', title: '母音組合 ea', tip: '最常見發長音 /i/，口型與 ee 相同。', match: 'ea', words: [['tea','茶'],['sea','大海'],['pea','豌豆'],['leaf','葉子'],['read','閱讀'],['meat','肉'],['seat','座位'],['beach','海灘'],['peach','水蜜桃'],['clean','乾淨的'],['dream','夢想'],['team','團隊']] },
+      { id: 'oa', label: 'oa', ipa: '/oʊ/', category: '母音組合', title: '母音組合 oa', tip: '多出現在單字中間，發圓唇滑動的長音 /oʊ/。', match: 'oa', words: [['boat','小船'],['coat','外套'],['goat','山羊'],['road','道路'],['soap','肥皂'],['toad','蟾蜍'],['loaf','一條麵包'],['toast','吐司'],['float','漂浮'],['coach','教練'],['oak','橡樹'],['foam','泡沫']] },
+      { id: 'oe', label: 'oe', ipa: '/oʊ/', category: '母音組合', title: '母音組合 oe', tip: '常位於字尾，發長音 /oʊ/，嘴唇自然收圓。', match: 'oe', words: [['toe','腳趾'],['hoe','鋤頭'],['foe','敵人'],['doe','母鹿'],['woe','悲傷'],['aloe','蘆薈'],['oboe','雙簧管'],['tiptoe','踮腳尖'],['goes','去'],['tomatoes','番茄'],['potatoes','馬鈴薯'],['heroes','英雄']] },
+      { id: 'ow_long', label: 'ow (長o)', ipa: '/oʊ/', category: '母音組合', title: '母音組合 ow (長音)', tip: '此類 ow 發長音 /oʊ/，與 snow 同音，嘴唇收圓收尾。', match: 'ow', words: [['snow','雪'],['grow','成長'],['show','展示'],['slow','慢的'],['blow','吹'],['glow','發光'],['crow','烏鴉'],['bowl','碗'],['yellow','黃色'],['window','窗戶'],['pillow','枕頭'],['rainbow','彩虹']] },
+      { id: 'ie', label: 'ie', ipa: '/aɪ/', category: '母音組合', title: '母音組合 ie', tip: '位於短字字尾時常發長音 /aɪ/，由大口滑向微笑口型。', match: 'ie', words: [['pie','派'],['tie','領帶'],['lie','躺著'],['die','骰子/凋謝'],['cried','哭了'],['tried','試過'],['fried','油炸的'],['dried','乾燥的'],['skies','天空'],['flies','蒼蠅'],['spies','間諜'],['untie','解開']] },
+      { id: 'igh', label: 'igh', ipa: '/aɪ/', category: '母音組合', title: '三字母組合 igh', tip: 'gh 不發音，整個組合直接發清晰的長音 /aɪ/。', match: 'igh', words: [['high','高的'],['light','光線'],['night','夜晚'],['right','正確的'],['sight','視力'],['bright','明亮的'],['flight','航班'],['fight','打架'],['tight','緊的'],['might','可能'],['knight','騎士'],['sigh','嘆氣']] },
+      { id: 'ue', label: 'ue', ipa: '/u/ /ju/', category: '母音組合', title: '母音組合 ue', tip: '嘴唇向前嘟圓，常出現在字尾，發 /u/ 或 /ju/。', match: 'ue', words: [['blue','藍色'],['glue','膠水'],['true','真實的'],['clue','線索'],['due','到期的'],['cue','提示'],['sue','起訴'],['fuel','燃料'],['value','價值'],['rescue','救援'],['tissue','面紙'],['statue','雕像']] },
+      { id: 'ui', label: 'ui', ipa: '/u/', category: '母音組合', title: '母音組合 ui', tip: '嘴唇向前嘟起，發出長而圓潤的 /u/ 音。', match: 'ui', words: [['fruit','水果'],['suit','西裝'],['juice','果汁'],['cruise','郵輪'],['bruise','瘀青'],['suitcase','行李箱'],['swimsuit','泳衣'],['pursuit','追求'],['recruit','招募'],['juicy','多汁的'],['grapefruit','葡萄柚'],['jumpsuit','連身褲']] },
+      { id: 'oo_long', label: 'oo (長音)', ipa: '/u/', category: '母音組合', title: '長音 oo', tip: '雙唇緊縮向前嘟圓，發出長音 /u/，像吹泡泡的口型。', match: 'oo', words: [['moon','月亮'],['spoon','湯匙'],['zoo','動物園'],['food','食物'],['cool','涼爽的'],['pool','泳池'],['room','房間'],['broom','掃把'],['boot','靴子'],['root','樹根'],['tooth','牙齒'],['school','學校']] },
+      { id: 'oo_short', label: 'oo (短音)', ipa: '/ʊ/', category: '母音組合', title: '短音 oo', tip: '嘴唇微圓放鬆，聲音短促輕柔，不要嘟太緊。', match: 'oo', words: [['book','書本'],['look','看'],['cook','煮飯'],['foot','腳'],['wood','木頭'],['good','好的'],['hood','連帽'],['hook','掛鉤'],['wool','羊毛'],['stood','站立'],['brook','小溪'],['cookie','餅乾']] },
+      { id: 'ew', label: 'ew', ipa: '/u/ /ju/', category: '母音組合', title: '母音組合 ew', tip: '出現在字尾，雙唇向前收圓發出 /u/ 或 /ju/。', match: 'ew', words: [['new','新的'],['few','很少'],['dew','露水'],['stew','燉菜'],['chew','咀嚼'],['grew','長大'],['flew','飛過'],['drew','畫過'],['crew','機組員'],['screw','螺絲'],['blew','吹過'],['threw','丟過']] },
+
+      // --- 4. 雙母音 Diphthongs (6) ---
+      { id: 'oi', label: 'oi', ipa: '/ɔɪ/', category: '雙母音', title: '雙母音 oi', tip: '先圓唇發 /ɔ/ 再平滑滑向 /ɪ/，多出現在單字開頭或中間。', match: 'oi', words: [['coin','硬幣'],['oil','油'],['boil','煮沸'],['soil','土壤'],['foil','鋁箔紙'],['join','加入'],['point','指向'],['voice','聲音'],['noise','噪音'],['choice','選擇'],['spoil','寵壞'],['moist','濕潤的']] },
+      { id: 'oy', label: 'oy', ipa: '/ɔɪ/', category: '雙母音', title: '雙母音 oy', tip: '與 oi 發音相同，但多出現在單字或音節的結尾。', match: 'oy', words: [['boy','男孩'],['toy','玩具'],['joy','喜悅'],['soy','黃豆'],['enjoy','享受'],['royal','皇家的'],['loyal','忠誠的'],['oyster','牡蠣'],['cowboy','牛仔'],['voyage','航行'],['annoy','惹惱'],['employ','雇用']] },
+      { id: 'ou', label: 'ou', ipa: '/aʊ/', category: '雙母音', title: '雙母音 ou', tip: '嘴巴先張大發 /a/ 再迅速收圓成 /ʊ/，多出現在字中。', match: 'ou', words: [['out','外面'],['house','房子'],['mouse','老鼠'],['cloud','雲朵'],['loud','大聲的'],['sound','聲音'],['round','圓的'],['mouth','嘴巴'],['count','數數'],['couch','沙發'],['south','南方'],['ground','地面']] },
+      { id: 'ow_diph', label: 'ow (雙母音)', ipa: '/aʊ/', category: '雙母音', title: '雙母音 ow', tip: '與 ou 同音 /aʊ/，由大口滑向圓唇，像驚呼「嗷！」。', match: 'ow', words: [['cow','乳牛'],['now','現在'],['how','如何'],['bow','鞠躬'],['owl','貓頭鷹'],['down','向下'],['town','城鎮'],['brown','棕色'],['crown','皇冠'],['clown','小丑'],['flower','花朵'],['power','力量']] },
+      { id: 'au', label: 'au', ipa: '/ɔ/', category: '雙母音', title: '母音組合 au', tip: '嘴巴張圓向下，發出低沉飽滿的 /ɔ/ 音。', match: 'au', words: [['author','作者'],['autumn','秋天'],['August','八月'],['sauce','醬汁'],['pause','暫停'],['cause','原因'],['fault','錯誤'],['launch','發射'],['laundry','待洗衣物'],['haunted','鬧鬼的'],['applaud','鼓掌'],['dinosaur','恐龍']] },
+      { id: 'aw', label: 'aw', ipa: '/ɔ/', category: '雙母音', title: '母音組合 aw', tip: '與 au 發音相同，常見於字尾或 n、l 之前。', match: 'aw', words: [['saw','看見/鋸子'],['paw','動物爪子'],['jaw','下巴'],['law','法律'],['raw','生的'],['draw','畫畫'],['straw','吸管'],['claw','利爪'],['hawk','老鷹'],['dawn','黎明'],['lawn','草坪'],['yawn','打哈欠']] },
+
+      // --- 5. R控母音 R-Controlled (7) ---
+      { id: 'ar', label: 'ar', ipa: '/ɑr/', category: 'R控母音', title: 'R控母音 ar', tip: '先張口發 /ɑ/，接著舌尖捲起但不碰上顎。', match: 'ar', words: [['car','汽車'],['star','星星'],['jar','玻璃罐'],['far','遙遠的'],['park','公園'],['dark','黑暗的'],['bark','狗叫/樹皮'],['card','卡片'],['farm','農場'],['arm','手臂'],['shark','鯊魚'],['scarf','圍巾']] },
+      { id: 'er', label: 'er', ipa: '/ɝ/', category: 'R控母音', title: 'R控母音 er', tip: '舌頭中後部微抬捲舌，嘴唇略為向前收攏。', match: 'er', words: [['her','她的'],['fern','蕨類'],['herd','獸群'],['term','學期'],['verb','動詞'],['perch','棲息'],['clerk','店員'],['germ','細菌'],['water','水'],['sister','姊妹'],['teacher','老師'],['flower','花朵']] },
+      { id: 'ir', label: 'ir', ipa: '/ɝ/', category: 'R控母音', title: 'R控母音 ir', tip: '發音與 er 相同，捲舌音要飽滿穩定。', match: 'ir', words: [['bird','鳥'],['girl','女孩'],['shirt','襯衫'],['skirt','裙子'],['dirt','泥土'],['first','第一'],['third','第三'],['stir','攪拌'],['swirl','旋轉'],['twirl','打轉'],['circle','圓形'],['birthday','生日']] },
+      { id: 'ur', label: 'ur', ipa: '/ɝ/', category: 'R控母音', title: 'R控母音 ur', tip: '與 er、ir 同音 /ɝ/，嘴唇略圓並保持捲舌。', match: 'ur', words: [['fur','毛皮'],['burn','燃燒'],['turn','轉彎'],['hurt','受傷'],['curl','捲曲'],['nurse','護理師'],['purse','錢包'],['turtle','烏龜'],['purple','紫色'],['turkey','火雞'],['burger','漢堡'],['surf','衝浪']] },
+      { id: 'or', label: 'or', ipa: '/ɔr/', category: 'R控母音', title: 'R控母音 or', tip: '嘴唇先圓起發 /ɔ/，再順勢帶入捲舌音 /r/。', match: 'or', words: [['fork','叉子'],['corn','玉米'],['horn','角/喇叭'],['born','出生'],['storm','暴風雨'],['sport','運動'],['short','矮的/短的'],['north','北方'],['horse','馬'],['porch','門廊'],['torch','火把'],['morning','早晨']] },
+      { id: 'air', label: 'air', ipa: '/ɛr/', category: 'R控母音', title: '三字母組合 air', tip: '嘴角微開先發 /ɛ/，再順暢捲舌收尾。', match: 'air', words: [['air','空氣'],['hair','頭髮'],['fair','公平的/市集'],['pair','一雙'],['chair','椅子'],['stair','樓梯'],['fairy','仙女'],['dairy','乳製品'],['repair','修理'],['airport','機場'],['haircut','剪頭髮'],['armchair','扶手椅']] },
+      { id: 'ear', label: 'ear', ipa: '/ɪr/', category: 'R控母音', title: '三字母組合 ear', tip: '嘴角輕展發 /ɪ/，接著平滑捲舌至 /r/。', match: 'ear', words: [['ear','耳朵'],['hear','聽見'],['near','靠近'],['dear','親愛的'],['fear','恐懼'],['year','年份'],['tear','眼淚'],['gear','齒輪'],['clear','清楚的'],['beard','鬍鬚'],['spear','長矛'],['smear','塗抹']] },
+
+      // --- 6. 雙字母與特殊子音 Digraphs & Silent (13) ---
+      { id: 'sh', label: 'sh', ipa: '/ʃ/', category: '雙字母子音', title: '雙字母子音 sh', tip: '雙唇微微向前嘟起，氣流從舌面與上顎間平順送出（噓聲）。', match: 'sh', words: [['ship','船'],['shop','商店'],['fish','魚'],['dish','盤子'],['wish','許願'],['shell','貝殼'],['sheep','綿羊'],['shark','鯊魚'],['shoe','鞋子'],['brush','刷子'],['flash','閃光'],['wash','清洗']] },
+      { id: 'ch', label: 'ch', ipa: '/tʃ/', category: '雙字母子音', title: '雙字母子音 ch', tip: '舌尖先抵住上齒齦阻斷氣流，再短促爆破送氣（無聲）。', match: 'ch', words: [['chin','下巴'],['chip','洋芋片'],['chat','聊天'],['chop','切塊'],['chair','椅子'],['cheese','起司'],['cherry','櫻桃'],['chicken','雞肉'],['lunch','午餐'],['bench','長椅'],['peach','水蜜桃'],['rich','富有的']] },
+      { id: 'th_unvoiced', label: 'th (無聲)', ipa: '/θ/', category: '雙字母子音', title: '無聲咬舌音 th', tip: '舌尖輕輕放在上下門牙之間吹氣，聲帶不震動。', match: 'th', words: [['thin','瘦的'],['thick','厚的'],['think','思考'],['thank','感謝'],['three','三'],['thumb','拇指'],['bath','洗澡'],['math','數學'],['path','小徑'],['teeth','牙齒'],['mouth','嘴巴'],['earth','地球']] },
+      { id: 'th_voiced', label: 'th (有聲)', ipa: '/ð/', category: '雙字母子音', title: '有聲咬舌音 th', tip: '舌尖同樣輕放上下門牙間，吹氣同時震動聲帶。', match: 'th', words: [['this','這個'],['that','那個'],['they','他們'],['them','他們(受格)'],['then','然後'],['there','那裡'],['these','這些'],['those','那些'],['father','父親'],['mother','母親'],['brother','兄弟'],['feather','羽毛']] },
+      { id: 'wh', label: 'wh', ipa: '/w/', category: '雙字母子音', title: '雙字母子音 wh', tip: '雙唇先緊縮嘟圓，再快速向兩側張開送出 /w/。', match: 'wh', words: [['whale','鯨魚'],['wheel','輪子'],['white','白色'],['wheat','小麥'],['whip','鞭子/攪打'],['whisk','打蛋器'],['whisper','耳語'],['whistle','口哨'],['what','什麼'],['when','何時'],['where','哪裡'],['why','為什麼']] },
+      { id: 'ph', label: 'ph', ipa: '/f/', category: '雙字母子音', title: '雙字母子音 ph', tip: '上門牙輕觸下唇內側送氣，發音完全等同於字母 f。', match: 'ph', words: [['phone','電話'],['photo','照片'],['phase','階段'],['phrase','片語'],['graph','圖表'],['dolphin','海豚'],['elephant','大象'],['alphabet','字母表'],['trophy','獎盃'],['sphere','球體'],['orphan','孤兒'],['nephew','姪子']] },
+      { id: 'ck', label: 'ck', ipa: '/k/', category: '雙字母子音', title: '字尾子音 ck', tip: '常接在短母音後方，舌根抵軟顎短促爆破發出無聲 /k/。', match: 'ck', words: [['duck','鴨子'],['back','背部'],['pack','打包'],['sock','襪子'],['lock','鎖'],['rock','岩石'],['clock','時鐘'],['block','積木'],['black','黑色'],['truck','卡車'],['chick','小雞'],['stick','樹枝']] },
+      { id: 'ng', label: 'ng', ipa: '/ŋ/', category: '雙字母子音', title: '鼻音組合 ng', tip: '舌根抬高抵住軟顎，讓氣流從鼻腔共鳴送出，不要再補發 g。', match: 'ng', words: [['ring','戒指'],['sing','唱歌'],['king','國王'],['wing','翅膀'],['song','歌曲'],['long','長的'],['strong','強壯的'],['swing','鞦韆'],['bring','帶來'],['spring','春天'],['string','細繩'],['morning','早晨']] },
+      { id: 'nk', label: 'nk', ipa: '/ŋk/', category: '雙字母子音', title: '鼻音組合 nk', tip: '先發出鼻音 /ŋ/，接著立刻接一個清脆的 /k/。', match: 'nk', words: [['pink','粉紅色'],['sink','水槽'],['ink','墨水'],['link','連結'],['wink','眨眼'],['drink','喝'],['think','思考'],['bank','銀行'],['tank','水箱'],['thank','感謝'],['skunk','臭鼬'],['trunk','象鼻/樹幹']] },
+      { id: 'qu', label: 'qu', ipa: '/kw/', category: '雙字母子音', title: '組合子音 qu', tip: 'q 幾乎總是與 u 結伴出現，合發圓唇的 /kw/ 音。', match: 'qu', words: [['queen','皇后'],['quick','快速的'],['quiet','安靜的'],['quilt','棉被'],['quiz','小考'],['quack','鴨叫聲'],['quarter','四分之一'],['question','問題'],['square','正方形'],['squid','魷魚'],['liquid','液體'],['squirrel','松鼠']] },
+      { id: 'kn', label: 'kn', ipa: '/n/', category: '雙字母子音', title: '無聲字首 kn', tip: '字首的 k 完全不發音，直接發清晰的鼻音 /n/。', match: 'kn', words: [['knee','膝蓋'],['knife','刀子'],['knit','編織'],['knob','門把'],['knock','敲門'],['knot','繩結'],['know','知道'],['knew','知道(過去式)'],['knight','騎士'],['kneel','跪下'],['knuckle','指關節'],['knowledge','知識']] },
+      { id: 'wr', label: 'wr', ipa: '/r/', category: '雙字母子音', title: '無聲字首 wr', tip: '字首的 w 完全不發音，嘴唇微圓直接發捲舌音 /r/。', match: 'wr', words: [['write','寫作'],['wrote','寫了'],['wrap','包裝'],['wrist','手腕'],['wrong','錯誤的'],['wreck','殘骸'],['wren','鷦鷯'],['wrench','扳手'],['wrinkle','皺紋'],['wrestle','摔角'],['wreath','花環'],['wrapper','包裝紙']] },
+      { id: 'mb', label: 'mb', ipa: '/m/', category: '雙字母子音', title: '無聲字尾 mb', tip: '字尾的 b 不發音，雙唇閉合發出穩定的鼻音 /m/ 即可。', match: 'mb', words: [['lamb','小羊'],['comb','梳子'],['thumb','拇指'],['crumb','麵包屑'],['climb','攀爬'],['limb','四肢'],['numb','麻木的'],['plumb','垂直線'],['tomb','墳墓'],['dumb','說不出話的'],['honeycomb','蜂巢'],['breadcrumb','麵包粉']] },
+
+      // --- 7. 複合子音 Consonant Blends (16) ---
+      { id: 'bl', label: 'bl', ipa: '/bl/', category: '複合子音', title: 'L複合子音 bl', tip: '先雙唇爆破發 /b/，舌尖馬上抵上齒齦滑出 /l/，中間不加母音。', match: 'bl', words: [['blue','藍色'],['black','黑色'],['block','積木'],['blow','吹'],['blink','眨眼'],['blanket','毛毯'],['blade','刀片'],['bloom','開花'],['blush','臉紅'],['blend','混合'],['blazer','西裝外套'],['blossom','花朵']] },
+      { id: 'cl', label: 'cl', ipa: '/kl/', category: '複合子音', title: 'L複合子音 cl', tip: '發無聲 /k/ 後迅速銜接 /l/，保持節奏緊湊。', match: 'cl', words: [['clap','拍手'],['class','班級'],['clean','乾淨的'],['clock','時鐘'],['cloud','雲朵'],['clown','小丑'],['climb','爬山'],['clip','迴紋針'],['club','社團'],['clay','黏土'],['close','關閉'],['clever','聰明的']] },
+      { id: 'fl', label: 'fl', ipa: '/fl/', category: '複合子音', title: 'L複合子音 fl', tip: '上齒輕碰下唇發 /f/，立刻讓舌尖上頂發 /l/。', match: 'fl', words: [['flag','旗幟'],['flat','平坦的'],['flip','翻轉'],['fly','飛翔'],['flower','花朵'],['floor','地板'],['float','漂浮'],['flash','閃光'],['flame','火焰'],['flute','長笛'],['flock','鳥群'],['fluffy','毛茸茸的']] },
+      { id: 'gl', label: 'gl', ipa: '/gl/', category: '複合子音', title: 'L複合子音 gl', tip: '有聲 /g/ 緊接 /l/，注意不要唸成「格拉」。', match: 'gl', words: [['glad','開心的'],['glass','玻璃杯'],['globe','地球儀'],['glove','手套'],['glow','發光'],['glue','膠水'],['glide','滑翔'],['glance','瞥見'],['glitter','閃粉'],['glacier','冰川'],['gloomy','陰暗的'],['glee','歡樂']] },
+      { id: 'pl', label: 'pl', ipa: '/pl/', category: '複合子音', title: 'L複合子音 pl', tip: '雙唇無聲爆破 /p/ 緊接清晰的 /l/。', match: 'pl', words: [['play','玩耍'],['plan','計畫'],['plane','飛機'],['plant','植物'],['plate','盤子'],['plum','李子'],['plus','加上'],['plug','插頭'],['plastic','塑膠'],['planet','行星'],['please','請'],['plenty','充足的']] },
+      { id: 'sl', label: 'sl', ipa: '/sl/', category: '複合子音', title: 'L複合子音 sl', tip: '先送出輕柔的 /s/ 氣流，舌尖隨即上抬發 /l/。', match: 'sl', words: [['sled','雪橇'],['sleep','睡覺'],['slide','溜滑梯'],['slim','苗條的'],['slip','滑倒'],['slow','慢的'],['slice','切片'],['slug','蛞蝓'],['sleeve','袖子'],['slope','斜坡'],['slap','拍打'],['slippers','拖鞋']] },
+      { id: 'br', label: 'br', ipa: '/br/', category: '複合子音', title: 'R複合子音 br', tip: '雙唇先微微前嘟準備發 /r/，再由 /b/ 順勢捲舌送出。', match: 'br', words: [['bread','麵包'],['brick','磚塊'],['bridge','橋樑'],['bright','明亮的'],['bring','帶來'],['broom','掃把'],['brown','棕色'],['brush','刷子'],['brave','勇敢的'],['branch','樹枝'],['brain','大腦'],['breeze','微風']] },
+      { id: 'cr', label: 'cr', ipa: '/kr/', category: '複合子音', title: 'R複合子音 cr', tip: '發 /k/ 時嘴唇就先微圓，順暢帶入捲舌 /r/。', match: 'cr', words: [['crab','螃蟹'],['crack','裂縫'],['crane','鶴/起重機'],['crash','碰撞'],['crayon','蠟筆'],['cream','奶油'],['creek','小溪'],['crib','嬰兒床'],['crisp','酥脆的'],['cross','十字/穿越'],['crow','烏鴉'],['crown','皇冠']] },
+      { id: 'dr', label: 'dr', ipa: '/dr/', category: '複合子音', title: 'R複合子音 dr', tip: '自然連讀時帶有一點類似「居」的圓唇捲舌質感。', match: 'dr', words: [['dragon','龍'],['draw','畫畫'],['dream','夢想'],['dress','洋裝'],['drift','漂流'],['drill','鑽孔'],['drink','喝'],['drip','滴水'],['drive','開車'],['drop','掉落'],['drum','鼓'],['dry','乾燥的']] },
+      { id: 'fr', label: 'fr', ipa: '/fr/', category: '複合子音', title: 'R複合子音 fr', tip: '咬唇送出 /f/ 後馬上捲舌發 /r/，中間不要停頓。', match: 'fr', words: [['frame','相框'],['free','免費/自由'],['freeze','結冰'],['fresh','新鮮的'],['Friday','星期五'],['friend','朋友'],['fries','薯條'],['frog','青蛙'],['from','來自'],['front','前面'],['frost','霜'],['fruit','水果']] },
+      { id: 'gr', label: 'gr', ipa: '/gr/', category: '複合子音', title: 'R複合子音 gr', tip: '有聲 /g/ 緊密結合圓唇捲舌 /r/。', match: 'gr', words: [['grab','抓取'],['grade','年級/分數'],['grain','穀物'],['grand','宏偉的'],['grape','葡萄'],['graph','圖表'],['grass','草地'],['gray','灰色'],['great','很棒的'],['green','綠色'],['grill','烤架'],['grow','成長']] },
+      { id: 'pr', label: 'pr', ipa: '/pr/', category: '複合子音', title: 'R複合子音 pr', tip: '輕巧送氣 /p/ 搭配圓唇捲舌 /r/。', match: 'pr', words: [['pray','祈禱'],['press','按壓'],['pretty','漂亮的'],['pretzel','蝴蝶餅'],['price','價格'],['pride','驕傲'],['prince','王子'],['print','列印'],['prize','獎品'],['problem','問題'],['proud','自豪的'],['prove','證明']] },
+      { id: 'tr', label: 'tr', ipa: '/tr/', category: '複合子音', title: 'R複合子音 tr', tip: '自然連讀時口型微圓，帶有類似「吹」起音的清脆捲舌感。', match: 'tr', words: [['track','軌道'],['trade','貿易'],['traffic','交通'],['trail','步道'],['train','火車'],['trap','陷阱'],['trash','垃圾'],['tray','托盤'],['tree','樹'],['triangle','三角形'],['trick','把戲'],['truck','卡車']] },
+      { id: 'sk', label: 'sk', ipa: '/sk/', category: '複合子音', title: 'S複合子音 sk', tip: 's 後面的 k 會弱化成不送氣音，聽起來接近輕柔的 /g/。', match: 'sk', words: [['skate','溜冰'],['ski','滑雪'],['skill','技巧'],['skin','皮膚'],['skip','跳過'],['skirt','裙子'],['skull','頭骨'],['skunk','臭鼬'],['sky','天空'],['desk','書桌'],['mask','面具'],['task','任務']] },
+      { id: 'sm', label: 'sm', ipa: '/sm/', category: '複合子音', title: 'S複合子音 sm', tip: '先送出 /s/，隨即閉合雙唇發出鼻音 /m/。', match: 'sm', words: [['small','小的'],['smart','聰明的'],['smash','粉碎'],['smell','聞起來'],['smile','微笑'],['smog','霧霾'],['smoke','煙霧'],['smooth','平滑的'],['smudge','污漬'],['smock','罩衫'],['smoothie','果昔'],['smirk','得意地笑']] },
+      { id: 'sn', label: 'sn', ipa: '/sn/', category: '複合子音', title: 'S複合子音 sn', tip: '發 /s/ 後舌尖上貼齒齦轉成鼻音 /n/。', match: 'sn', words: [['snack','點心'],['snail','蝸牛'],['snake','蛇'],['snap','折斷/拍照'],['sneak','偷溜'],['sneeze','打噴嚏'],['sniff','嗅聞'],['snip','剪下'],['snore','打呼'],['snout','長鼻口'],['snow','雪'],['snug','溫暖舒適的']] },
+
+      // --- 8. S複合與常見字尾 S-Blends & Endings (8) ---
+      { id: 'sp', label: 'sp', ipa: '/sp/', category: 'S複合與字尾', title: 'S複合子音 sp', tip: 's 後面的 p 不送氣，聽起來接近輕聲的 /b/。', match: 'sp', words: [['space','太空'],['spade','鏟子'],['spark','火花'],['speak','說話'],['spear','長矛'],['speed','速度'],['spell','拼字'],['spend','花費'],['spider','蜘蛛'],['spill','灑出'],['spin','旋轉'],['spoon','湯匙']] },
+      { id: 'st', label: 'st', ipa: '/st/', category: 'S複合與字尾', title: 'S複合子音 st', tip: 's 後面的 t 不送氣，聽起來接近輕聲的 /d/。', match: 'st', words: [['star','星星'],['start','開始'],['stay','停留'],['steak','牛排'],['steam','蒸氣'],['steep','陡峭的'],['stem','莖'],['step','步伐'],['stick','棍子'],['stone','石頭'],['stop','停止'],['storm','暴風雨']] },
+      { id: 'sw', label: 'sw', ipa: '/sw/', category: 'S複合與字尾', title: 'S複合子音 sw', tip: '發 /s/ 的同時嘴唇提前收圓，順勢滑出 /w/。', match: 'sw', words: [['swan','天鵝'],['swap','交換'],['sway','搖擺'],['sweat','汗水'],['sweater','毛衣'],['sweep','掃地'],['sweet','甜的'],['swell','膨脹'],['swift','迅速的'],['swim','游泳'],['swing','鞦韆'],['switch','開關']] },
+      { id: 'str', label: 'str', ipa: '/str/', category: 'S複合與字尾', title: '三子音組合 str', tip: 's 加上不送氣的 tr，一次連貫唸出不要拆成三個音節。', match: 'str', words: [['straight','筆直的'],['strain','拉緊'],['strand','一縷'],['strange','奇怪的'],['strap','背帶'],['straw','吸管'],['streak','條紋'],['stream','小溪'],['street','街道'],['strength','力量'],['strict','嚴格的'],['string','細繩']] },
+      { id: 'tch', label: 'tch', ipa: '/tʃ/', category: 'S複合與字尾', title: '字尾組合 tch', tip: '常跟在短母音後方，發音與 ch 完全相同（t 不額外停頓）。', match: 'tch', words: [['catch','接住'],['match','比賽/火柴'],['patch','補丁'],['watch','手錶/觀看'],['hatch','孵化'],['latch','門閂'],['scratch','抓痕'],['sketch','素描'],['stretch','伸展'],['fetch','取來'],['kitchen','廚房'],['witch','女巫']] },
+      { id: 'dge', label: 'dge', ipa: '/dʒ/', category: 'S複合與字尾', title: '字尾組合 dge', tip: '接在短母音後方，發有聲的 /dʒ/ 音，字尾 e 不發音。', match: 'dge', words: [['badge','徽章'],['bridge','橋樑'],['dodge','閃避'],['edge','邊緣'],['fridge','冰箱'],['fudge','軟糖'],['hedge','樹籬'],['judge','法官'],['ledge','窗台'],['lodge','小屋'],['ridge','山脊'],['smudge','污跡']] },
+      { id: 'tion', label: 'tion', ipa: '/ʃən/', category: 'S複合與字尾', title: '常見字尾 tion', tip: '固定發輕聲的 /ʃən/，重音通常落在 tion 前一個音節。', match: 'tion', words: [['action','行動'],['station','車站'],['nation','國家'],['motion','動作'],['lotion','乳液'],['potion','藥水'],['option','選項'],['section','區塊'],['fiction','小說'],['vacation','假期'],['education','教育'],['celebration','慶祝']] },
+      { id: 'le', label: 'le', ipa: '/əl/', category: 'S複合與字尾', title: '常見字尾 le', tip: '常與前面子音形成獨立輕音節，舌尖上抵上齒齦發暗 L 音。', match: 'le', words: [['apple','蘋果'],['table','桌子'],['bubble','泡泡'],['candle','蠟燭'],['circle','圓形'],['cradle','搖籃'],['eagle','老鷹'],['giggle','咯咯笑'],['jungle','叢林'],['little','小的'],['noodle','麵條'],['puzzle','拼圖']] }
+    ];
+
+    // =========================================================================
+    // 2. 評分級距回饋對照表（30~100，每 10 分一級距）
+    // =========================================================================
+    const SCORE_TIERS = {
+      100: { title: '滿分！母語級精準發音', color: 'text-emerald-600', bg: 'bg-emerald-500', badgeBg: 'bg-emerald-50 border-emerald-200', msg: '太厲害了！你的母音飽滿度、目標音組與尾音收束都非常到位，可直接挑戰下一個單字！' },
+      90:  { title: '優秀！發音自然流暢', color: 'text-emerald-600', bg: 'bg-emerald-500', badgeBg: 'bg-emerald-50 border-emerald-200', msg: '表現非常出色！目標發音組合清晰準確，再微調一下重音節奏就能拿到滿分。' },
+      80:  { title: '很好！語意清楚辨識度高', color: 'text-indigo-600', bg: 'bg-indigo-500', badgeBg: 'bg-indigo-50 border-indigo-200', msg: '發音已經很標準囉！建議特別留意目標字母組合的口型延展，讓聲音更立體。' },
+      70:  { title: '不錯！核心音已掌握', color: 'text-indigo-600', bg: 'bg-indigo-500', badgeBg: 'bg-indigo-50 border-indigo-200', msg: '整體方向正確，但子音或尾音稍微偏輕。點一下示範喇叭再跟讀一次會更穩！' },
+      60:  { title: '及格！可再強化目標音組', color: 'text-amber-600', bg: 'bg-amber-500', badgeBg: 'bg-amber-50 border-amber-200', msg: '已經能辨識出單字輪廓，建議放慢速度，照著上方的口型提示把目標音組唸清楚。' },
+      50:  { title: '加油！口型與發音有偏差', color: 'text-amber-600', bg: 'bg-amber-500', badgeBg: 'bg-amber-50 border-amber-200', msg: '目標發音組合聽起來有點模糊，試著先聽兩次示範音，再貼近麥克風清楚唸出。' },
+      40:  { title: '再試一次！聲音偏小或誤讀', color: 'text-rose-600', bg: 'bg-rose-500', badgeBg: 'bg-rose-50 border-rose-200', msg: '辨識結果與目標單字差距較大，可能是音量過小或發音規則混淆，別氣餒再錄一次！' },
+      30:  { title: '基礎起步！幾乎未偵測到目標音', color: 'text-rose-600', bg: 'bg-rose-500', badgeBg: 'bg-rose-50 border-rose-200', msg: '系統幾乎沒有收到清晰的目標單字聲音。請確認環境安靜、音量適中後重新挑戰！' }
+    };
+    const VALID_SCORES = [30, 40, 50, 60, 70, 80, 90, 100];
+
+    // =========================================================================
+    // 3. 應用程式狀態
+    // =========================================================================
+    const state = {
+      activeCategory: '全部',
+      searchQuery: '',
+      selectedPhonicsId: 'oi',
+      currentWords: [],
+      targetWord: 'coin',
+      targetWordZh: '硬幣',
+      recordDuration: 5, // seconds: 3, 5, 8
+      isRecording: false,
+      audioUrl: null,
+      history: []
+    };
+
+    // Audio / Speech runtime variables
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let audioContext = null;
+    let analyserNode = null;
+    let animFrameId = null;
+    let recordTimerId = null;
+    let recordStartTime = 0;
+    let speechRecognition = null;
+    let capturedTranscript = '';
+    let capturedAlternatives = [];
+    let speechSupported = false;
+    let speechEnded = true;
+    let evalPending = false;
+    let evalFallbackTimerId = null;
+    let recognitionError = '';
+    let peakEnergy = 0;
+    let activeSpeechFrames = 0;
+    let totalFrames = 0;
+    let simTimerId = null;
+    let speakAllTimerId = null;
+
+    // Load saved history safely
+    try {
+      const saved = localStorage.getItem('phonicslab_history');
+      if (saved) state.history = JSON.parse(saved).slice(0, 12);
+    } catch (e) {
+      state.history = [];
+    }
+
+    // =========================================================================
+    // 4. DOM 參照與工具函式
+    // =========================================================================
+    const el = {
+      toast: document.getElementById('toast'),
+      toastMsg: document.getElementById('toast-msg'),
+      toastDot: document.getElementById('toast-dot'),
+      mobileMenuBtn: document.getElementById('mobile-menu-btn'),
+      mobileMenu: document.getElementById('mobile-menu'),
+      menuIconOpen: document.getElementById('menu-icon-open'),
+      menuIconClose: document.getElementById('menu-icon-close'),
+      heroDemoSpeak: document.getElementById('hero-demo-speak'),
+      totalTagCount: document.getElementById('total-tag-count'),
+      tagSearch: document.getElementById('tag-search'),
+      categoryFilters: document.getElementById('category-filters'),
+      visibleTagSummary: document.getElementById('visible-tag-summary'),
+      phonicsTagsGrid: document.getElementById('phonics-tags-grid'),
+      randomTagBtn: document.getElementById('random-tag-btn'),
+      selectedBadge: document.getElementById('selected-badge'),
+      selectedTitle: document.getElementById('selected-title'),
+      selectedIpa: document.getElementById('selected-ipa'),
+      selectedCategoryPill: document.getElementById('selected-category-pill'),
+      selectedTip: document.getElementById('selected-tip'),
+      wordCountLabel: document.getElementById('word-count-label'),
+      wordsGrid: document.getElementById('words-grid'),
+      shuffleWordsBtn: document.getElementById('shuffle-words-btn'),
+      speakAllBtn: document.getElementById('speak-all-btn'),
+      targetWordDisplay: document.getElementById('target-word-display'),
+      targetWordZh: document.getElementById('target-word-zh'),
+      targetSpeakBtn: document.getElementById('target-speak-btn'),
+      recordStatusText: document.getElementById('record-status-text'),
+      recordStatusDot: document.getElementById('record-status-dot'),
+      recordTimer: document.getElementById('record-timer'),
+      waveformCanvas: document.getElementById('waveform-canvas'),
+      recordBtn: document.getElementById('record-btn'),
+      recordBtnLabel: document.getElementById('record-btn-label'),
+      recordPulse: document.getElementById('record-pulse'),
+      playbackBtn: document.getElementById('playback-btn'),
+      simulateRecordBtn: document.getElementById('simulate-record-btn'),
+      scoreTierTitle: document.getElementById('score-tier-title'),
+      scoreBadge: document.getElementById('score-badge'),
+      scoreValue: document.getElementById('score-value'),
+      scoreSegments: document.getElementById('score-segments'),
+      scoreFeedback: document.getElementById('score-feedback'),
+      recognizedRow: document.getElementById('recognized-row'),
+      recognizedText: document.getElementById('recognized-text'),
+      evalMethodBadge: document.getElementById('eval-method-badge'),
+      historyList: document.getElementById('history-list'),
+      clearHistoryBtn: document.getElementById('clear-history-btn')
+    };
+
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      el.toastMsg.textContent = message;
+      el.toastDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' +
+        (type === 'error' ? 'bg-rose-400' : type === 'info' ? 'bg-indigo-400' : 'bg-emerald-400');
+      el.toast.classList.remove('translate-y-20', 'opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function speakWord(word) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀功能', 'error');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('語音播放暫時無法使用', 'error');
+      }
+    }
+
+    function getSelectedPhonics() {
+      return PHONICS_DATA.find(item => item.id === state.selectedPhonicsId) || PHONICS_DATA[0];
+    }
+
+    function highlightPattern(word, phonicsItem) {
+      const pattern = phonicsItem.match;
+      if (phonicsItem.id.endsWith('_e') && phonicsItem.label.includes('_e')) {
+        // Highlight Magic-E pattern like a...e
+        const vowel = phonicsItem.match;
+        const regex = new RegExp(`(${vowel})([^aeiou]+)(e)$`, 'i');
+        if (regex.test(word)) {
+          return word.replace(regex, '<span class="text-indigo-600 font-extrabold">$1</span>$2<span class="text-indigo-400 font-bold">$3</span>');
+        }
+      }
+      const idx = word.toLowerCase().indexOf(pattern.toLowerCase());
+      if (idx === -1) return word;
+      const before = word.slice(0, idx);
+      const mid = word.slice(idx, idx + pattern.length);
+      const after = word.slice(idx + pattern.length);
+      return `${before}<span class="text-indigo-600 font-extrabold underline decoration-indigo-200 decoration-2 underline-offset-2">${mid}</span>${after}`;
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function quantizeScore(rawPercent) {
+      // Clamp to 30..100 and snap strictly to nearest 10-point step
+      const clamped = Math.max(30, Math.min(100, rawPercent));
+      const stepped = Math.round(clamped / 10) * 10;
+      return Math.max(30, Math.min(100, stepped));
+    }
+
+    // =========================================================================
+    // 5. 渲染函式（分類、74 組標籤、12 個例字、評分量表、歷史紀錄）
+    // =========================================================================
+    function renderCategoryFilters() {
+      const categories = ['全部', ...new Set(PHONICS_DATA.map(p => p.category))];
+      el.categoryFilters.innerHTML = categories.map(cat => {
+        const count = cat === '全部' ? PHONICS_DATA.length : PHONICS_DATA.filter(p => p.category === cat).length;
+        const isActive = state.activeCategory === cat;
+        return `
+          <button type="button" data-category="${cat}" role="tab" aria-selected="${isActive}"
+            class="cat-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
+            }">
+            ${cat} <span class="ml-1 opacity-70">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPhonicsTags() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = PHONICS_DATA.filter(item => {
+        const matchCat = state.activeCategory === '全部' || item.category === state.activeCategory;
+        const matchSearch = !q ||
+          item.label.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.ipa.toLowerCase().includes(q) ||
+          item.words.some(([w]) => w.toLowerCase().includes(q));
+        return matchCat && matchSearch;
+      });
+
+      el.totalTagCount.textContent = PHONICS_DATA.length;
+      el.visibleTagSummary.textContent = q
+        ? `搜尋「${state.searchQuery}」找到 ${filtered.length} 組發音組合`
+        : `顯示「${state.activeCategory}」共 ${filtered.length} 組發音組合`;
+
+      if (filtered.length === 0) {
+        el.phonicsTagsGrid.innerHTML = `<div class="w-full py-6 text-center text-sm text-slate-400">找不到符合「${state.searchQuery}」的發音組合，請換個關鍵字試試。</div>`;
+        return;
+      }
+
+      el.phonicsTagsGrid.innerHTML = filtered.map(item => {
+        const isActive = item.id === state.selectedPhonicsId;
+        return `
+          <button type="button" data-phonics-id="${item.id}"
+            class="phonics-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border ${
+              isActive
+                ? 'active'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700'
+            }">
+            <span>${item.label}</span>
+            <span class="text-[11px] font-mono ${isActive ? 'text-indigo-100' : 'text-slate-400'}">${item.ipa}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPhonics(id, shouldShuffle = false) {
+      if (speakAllTimerId) {
+        clearTimeout(speakAllTimerId);
+        speakAllTimerId = null;
+      }
+      state.selectedPhonicsId = id;
+      const item = getSelectedPhonics();
+      state.currentWords = [...item.words];
+      if (shouldShuffle) {
+        for (let i = state.currentWords.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.currentWords[i], state.currentWords[j]] = [state.currentWords[j], state.currentWords[i]];
+        }
+      }
+      // Set first word as active speaking target
+      state.targetWord = state.currentWords[0][0];
+      state.targetWordZh = state.currentWords[0][1];
+
+      renderPhonicsTags();
+      renderSelectedPhonicsPanel();
+      renderTargetWord();
+    }
+
+    function renderSelectedPhonicsPanel() {
+      const item = getSelectedPhonics();
+      el.selectedBadge.textContent = item.label.split(' ')[0];
+      el.selectedTitle.textContent = item.title;
+      el.selectedIpa.textContent = item.ipa;
+      el.selectedCategoryPill.textContent = item.category;
+      el.selectedTip.textContent = `口型提示：${item.tip}`;
+      el.wordCountLabel.textContent = state.currentWords.length;
+
+      el.wordsGrid.innerHTML = state.currentWords.map(([word, zh]) => {
+        const isSelected = word === state.targetWord;
+        return `
+          <div data-word="${word}" data-zh="${zh}"
+            class="word-card group cursor-pointer rounded-xl p-3.5 border transition-all duration-150 flex flex-col justify-between ${
+              isSelected
+                ? 'bg-indigo-50/80 border-indigo-500 ring-2 ring-indigo-500/20'
+                : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50/70'
+            }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-base sm:text-lg font-bold text-slate-900 tracking-tight break-words">
+                ${highlightPattern(word, item)}
+              </div>
+              <button type="button" data-speak-word="${word}" aria-label="朗讀 ${word}"
+                class="speak-word-btn shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:bg-indigo-100/80 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-xs text-slate-500">${zh}</span>
+              ${isSelected ? '<span class="text-[10px] font-bold text-indigo-600 bg-white px-1.5 py-0.5 rounded shadow-xs">練習中</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTargetWord() {
+      const item = getSelectedPhonics();
+      el.targetWordDisplay.innerHTML = highlightPattern(state.targetWord, item);
+      el.targetWordZh.textContent = `${state.targetWordZh} · 目標音組 ${item.label} (${item.ipa})`;
+    }
+
+    function renderScoreScale(activeScore = null) {
+      el.scoreSegments.innerHTML = VALID_SCORES.map(val => {
+        let barColor = 'bg-slate-200';
+        if (activeScore !== null && val <= activeScore) {
+          if (activeScore >= 90) barColor = 'bg-emerald-500';
+          else if (activeScore >= 70) barColor = 'bg-indigo-500';
+          else if (activeScore >= 50) barColor = 'bg-amber-500';
+          else barColor = 'bg-rose-500';
+        }
+        const isCurrent = activeScore === val;
+        return `<div class="h-2.5 rounded-full transition-all duration-300 ${barColor} ${isCurrent ? 'ring-2 ring-offset-1 ring-slate-900/20 scale-y-110' : ''}"></div>`;
+      }).join('');
+    }
+
+    function displayScoreResult(score, transcript, methodLabel) {
+      const tier = SCORE_TIERS[score] || SCORE_TIERS[60];
+      const item = getSelectedPhonics();
+
+      el.scoreValue.textContent = score;
+      el.scoreValue.className = `text-2xl font-extrabold ${tier.color}`;
+      el.scoreBadge.className = `w-16 h-16 rounded-2xl border flex flex-col items-center justify-center shadow-sm shrink-0 ${tier.badgeBg}`;
+      el.scoreTierTitle.textContent = tier.title;
+      el.scoreTierTitle.className = `text-base font-bold mt-0.5 ${tier.color}`;
+      el.scoreFeedback.innerHTML = `${tier.msg} <span class="block mt-1.5 text-xs text-slate-500">💡 <strong>${item.label} 技巧：</strong>${item.tip}</span>`;
+
+      el.recognizedRow.classList.remove('hidden');
+      el.recognizedText.textContent = transcript ? `"${transcript}"` : '（以聲學清晰度評估）';
+      el.evalMethodBadge.textContent = methodLabel;
+
+      renderScoreScale(score);
+
+      // Save to practice history
+      state.history.unshift({
+        word: state.targetWord,
+        phonics: item.label,
+        score: score,
+        time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 12);
+      try {
+        localStorage.setItem('phonicslab_history', JSON.stringify(state.history));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (state.history.length === 0) {
+        el.historyList.innerHTML = '<p class="py-1">尚無錄音紀錄，試著唸出第一個單字吧！</p>';
+        return;
+      }
+      el.historyList.innerHTML = state.history.map(h => {
+        const badgeClass = h.score >= 90
+          ? 'bg-emerald-100 text-emerald-700'
+          : h.score >= 70
+            ? 'bg-indigo-100 text-indigo-700'
+            : h.score >= 50
+              ? 'bg-amber-100 text-amber-700'
+              : 'bg-rose-100 text-rose-700';
+        return `
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-800">${h.word}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">${h.phonics}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400">${h.time}</span>
+              <span class="font-bold px-2 py-0.5 rounded-md ${badgeClass}">${h.score} 分</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. Waveform Canvas 繪製
+    // =========================================================================
+    function resizeWaveformCanvas() {
+      const canvas = el.waveformCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(60, Math.floor(rect.height * dpr));
+      drawIdleWaveform();
+    }
+
+    function drawIdleWaveform() {
+      const canvas = el.waveformCanvas;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw calm baseline bars
+      const barCount = 36;
+      const gap = w / barCount;
+      ctx.fillStyle = '#334155';
+      for (let i = 0; i < barCount; i++) {
+        const barH = h * 0.14;
+        const x = i * gap + gap * 0.25;
+        const y = (h - barH) / 2;
+        ctx.fillRect(x, y, Math.max(2, gap * 0.5), barH);
+      }
+    }
+
+    function drawLiveWaveform(dataArray) {
+      const canvas = el.waveformCanvas;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const barCount = 36;
+      const step = Math.max(1, Math.floor(dataArray.length / barCount));
+      const gap = w / barCount;
+
+      for (let i = 0; i < barCount; i++) {
+        let sum = 0;
+        for (let j = 0; j < step; j++) {
+          const v = (dataArray[i * step + j] - 128) / 128;
+          sum += Math.abs(v);
+        }
+        const amp = Math.min(1, (sum / step) * 3.4);
+        const barH = Math.max(h * 0.12, amp * h * 0.88);
+        const x = i * gap + gap * 0.22;
+        const y = (h - barH) / 2;
+        ctx.fillStyle = amp > 0.35 ? '#10B981' : '#818CF8';
+        ctx.fillRect(x, y, Math.max(2, gap * 0.56), barH);
+      }
+    }
+
+    // =========================================================================
+    // 7. 短秒數錄音與嚴格發音準確度計算（等待辨識完成＋信心度＋防亂唸機制）
+    // =========================================================================
+    function evaluateRecording() {
+      if (evalFallbackTimerId) {
+        clearTimeout(evalFallbackTimerId);
+        evalFallbackTimerId = null;
+      }
+      evalPending = false;
+      el.recordStatusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> 評測完成，請查看下方發音回饋';
+
+      const target = state.targetWord.toLowerCase().trim();
+      const item = getSelectedPhonics();
+
+      // 若瀏覽器不支援語音辨識，絕不以音量給高分
+      if (!speechSupported) {
+        displayScoreResult(30, '此瀏覽器不支援英文語音辨識（建議使用 Chrome / Edge）', '未啟用辨識');
+        return;
+      }
+
+      // 整理所有辨識候選結果
+      const candidates = capturedAlternatives.length > 0
+        ? capturedAlternatives
+        : (capturedTranscript ? [{ transcript: capturedTranscript, confidence: 0, rank: 0 }] : []);
+
+      // 沒辨識到任何有效英文單字（亂唸、雜音、講中文或未出聲）→ 一律 30 分
+      if (candidates.length === 0) {
+        const reason = peakEnergy < 0.03
+          ? '未偵測到明顯人聲'
+          : (recognitionError === 'no-speech' ? '未偵測到英文語音' : '無法辨識為有效英文單字');
+        displayScoreResult(30, reason, '嚴格語音比對');
+        return;
+      }
+
+      let bestRaw = 30;
+      let bestDisplay = capturedTranscript.trim() || candidates[0].transcript;
+      let bestConfPct = null;
+
+      for (const cand of candidates) {
+        const cleaned = (cand.transcript || '').toLowerCase().replace(/[^a-z\s]/g, '').trim();
+        if (!cleaned) continue;
+        const words = cleaned.split(/\s+/).filter(Boolean);
+        if (words.length === 0) continue;
+
+        const extraWordPenalty = Math.max(0, words.length - 1) * 10;
+        const rankPenalty = (cand.rank || 0) > 0 ? 10 : 0;
+        const conf = typeof cand.confidence === 'number' && cand.confidence > 0 ? cand.confidence : 0.78;
+        let candidateRaw = 30;
+
+        if (words.includes(target)) {
+          // 命中目標單字：依信心度細分 70 / 80 / 90 / 100，並扣除多字與次選懲罰
+          let base = 70;
+          if (conf >= 0.90) base = 100;
+          else if (conf >= 0.78) base = 90;
+          else if (conf >= 0.60) base = 80;
+          candidateRaw = base - Math.min(30, extraWordPenalty) - rankPenalty;
+        } else {
+          // 未命中目標單字：嚴格依拼法相似度與目標音組計分，上限壓在 70 分以內
+          let bestSim = 0;
+          let bestWord = words[0];
+          for (const w of words) {
+            const dist = levenshtein(target, w);
+            const sim = 1 - dist / Math.max(target.length, w.length, 1);
+            if (sim > bestSim) {
+              bestSim = sim;
+              bestWord = w;
+            }
+          }
+          if (bestSim < 0.45) {
+            candidateRaw = bestSim >= 0.30 ? 40 : 30;
+          } else {
+            const hasPattern = bestWord.includes(item.match.toLowerCase());
+            candidateRaw = 30 + (bestSim - 0.35) * 65 + (hasPattern ? 5 : -5) - Math.min(20, extraWordPenalty) - rankPenalty;
+            candidateRaw = Math.min(70, candidateRaw);
+          }
+        }
+
+        if (candidateRaw > bestRaw) {
+          bestRaw = candidateRaw;
+          bestDisplay = cand.transcript.trim();
+          bestConfPct = typeof cand.confidence === 'number' && cand.confidence > 0
+            ? Math.round(cand.confidence * 100)
+            : null;
+        }
+      }
+
+      const finalScore = quantizeScore(bestRaw);
+      const displayLabel = bestConfPct !== null
+        ? `${bestDisplay}（信心度 ${bestConfPct}%）`
+        : bestDisplay;
+      displayScoreResult(finalScore, displayLabel, '嚴格語音比對');
+    }
+
+    function stopRecording(shouldEvaluate = true) {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+
+      if (recordTimerId) { clearInterval(recordTimerId); recordTimerId = null; }
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (simTimerId) { clearInterval(simTimerId); simTimerId = null; }
+      if (evalFallbackTimerId) { clearTimeout(evalFallbackTimerId); evalFallbackTimerId = null; }
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioContext) {
+        try { audioContext.close(); } catch (e) {}
+        audioContext = null;
+      }
+
+      el.recordBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+      el.recordBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+      el.recordBtnLabel.textContent = '開始短秒數錄音';
+      el.recordPulse.classList.add('hidden');
+      drawIdleWaveform();
+
+      if (shouldEvaluate) {
+        if (speechRecognition && !speechEnded) {
+          // 等待語音辨識引擎透過 onend 回傳最終結果，最多等待 1.8 秒避免卡住
+          evalPending = true;
+          el.recordStatusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span> 正在等待語音辨識最終結果...';
+          try { speechRecognition.stop(); } catch (e) {}
+          evalFallbackTimerId = setTimeout(() => {
+            if (evalPending) {
+              evaluateRecording();
+            }
+          }, 1800);
+        } else {
+          if (speechRecognition) {
+            try { speechRecognition.stop(); } catch (e) {}
+          }
+          evaluateRecording();
+        }
+      } else {
+        evalPending = false;
+        if (speechRecognition) {
+          try { speechRecognition.abort(); } catch (e) {}
+        }
+        el.recordStatusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> 錄音完成';
+      }
+    }
+
+    async function startRealRecording() {
+      if (state.isRecording) {
+        stopRecording(true);
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('此環境無法存取麥克風，已切換為模擬錄音示範', 'info');
+        startSimulatedRecording();
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        showToast('未取得麥克風權限，為您啟動模擬錄音示範', 'info');
+        startSimulatedRecording();
+        return;
+      }
+
+      if (evalFallbackTimerId) { clearTimeout(evalFallbackTimerId); evalFallbackTimerId = null; }
+      state.isRecording = true;
+      audioChunks = [];
+      capturedTranscript = '';
+      capturedAlternatives = [];
+      speechSupported = false;
+      speechEnded = true;
+      evalPending = false;
+      recognitionError = '';
+      peakEnergy = 0;
+      activeSpeechFrames = 0;
+      totalFrames = 0;
+      recordStartTime = Date.now();
+
+      // UI state
+      el.recordBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+      el.recordBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+      el.recordBtnLabel.textContent = '停止並評分';
+      el.recordPulse.classList.remove('hidden');
+      el.recordStatusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> 錄音中... 請大聲唸出目標單字';
+
+      // MediaRecorder for playback
+      try {
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          if (audioChunks.length > 0) {
+            if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            state.audioUrl = URL.createObjectURL(blob);
+            el.playbackBtn.disabled = false;
+          }
+        };
+        mediaRecorder.start();
+      } catch (e) {}
+
+      // Web Audio analyser for live waveform
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx();
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        analyserNode = audioContext.createAnalyser();
+        analyserNode.fftSize = 256;
+        source.connect(analyserNode);
+
+        const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+        const loop = () => {
+          if (!state.isRecording) return;
+          analyserNode.getByteTimeDomainData(dataArray);
+          let sumSq = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            const v = (dataArray[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / dataArray.length);
+          if (rms > peakEnergy) peakEnergy = rms;
+          if (rms > 0.04) activeSpeechFrames++;
+          totalFrames++;
+          drawLiveWaveform(dataArray);
+          animFrameId = requestAnimationFrame(loop);
+        };
+        animFrameId = requestAnimationFrame(loop);
+      } catch (e) {}
+
+      // SpeechRecognition for strict pronunciation accuracy comparison
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          speechRecognition = new SpeechRec();
+          speechRecognition.lang = 'en-US';
+          speechRecognition.continuous = true;
+          speechRecognition.interimResults = true;
+          speechRecognition.maxAlternatives = 5;
+          speechSupported = true;
+          speechEnded = false;
+
+          speechRecognition.onresult = (event) => {
+            let primaryText = '';
+            const alts = [];
+            for (let i = 0; i < event.results.length; i++) {
+              const res = event.results[i];
+              primaryText += res[0].transcript + ' ';
+              for (let j = 0; j < res.length; j++) {
+                alts.push({
+                  transcript: res[j].transcript,
+                  confidence: res[j].confidence || 0,
+                  rank: j
+                });
+              }
+            }
+            capturedTranscript = primaryText.trim();
+            capturedAlternatives = alts;
+          };
+
+          speechRecognition.onerror = (event) => {
+            recognitionError = event.error || 'error';
+          };
+
+          speechRecognition.onend = () => {
+            speechEnded = true;
+            if (evalPending) {
+              evaluateRecording();
+            }
+          };
+
+          speechRecognition.start();
+        } catch (e) {
+          speechRecognition = null;
+          speechSupported = false;
+          speechEnded = true;
+        }
+      }
+
+      // Countdown timer
+      const maxMs = state.recordDuration * 1000;
+      recordTimerId = setInterval(() => {
+        const elapsed = Date.now() - recordStartTime;
+        const sec = Math.min(state.recordDuration, elapsed / 1000);
+        el.recordTimer.textContent = `${sec.toFixed(1)} / ${state.recordDuration.toFixed(1)}s`;
+        if (elapsed >= maxMs) {
+          stopRecording(true);
+        }
+      }, 100);
+    }
+
+    function startSimulatedRecording() {
+      if (state.isRecording) {
+        stopRecording(false);
+      }
+      state.isRecording = true;
+      recordStartTime = Date.now();
+      const simDuration = Math.min(state.recordDuration, 2.2);
+
+      el.recordBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+      el.recordBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+      el.recordBtnLabel.textContent = '模擬錄音中...';
+      el.recordPulse.classList.remove('hidden');
+      el.recordStatusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> 模擬收音中（無需麥克風）...';
+
+      const fakeData = new Uint8Array(128);
+      const loop = () => {
+        if (!state.isRecording) return;
+        const t = Date.now() / 120;
+        for (let i = 0; i < fakeData.length; i++) {
+          fakeData[i] = 128 + Math.sin(t + i * 0.35) * (25 + Math.random() * 45);
+        }
+        drawLiveWaveform(fakeData);
+        animFrameId = requestAnimationFrame(loop);
+      };
+      animFrameId = requestAnimationFrame(loop);
+
+      simTimerId = setInterval(() => {
+        const elapsed = (Date.now() - recordStartTime) / 1000;
+        el.recordTimer.textContent = `${Math.min(state.recordDuration, elapsed).toFixed(1)} / ${state.recordDuration.toFixed(1)}s`;
+        if (elapsed >= simDuration) {
+          clearInterval(simTimerId);
+          simTimerId = null;
+          stopRecording(false);
+          // Pick a realistic score strictly on the 30..100 (step 10) scale
+          const samplePool = [60, 70, 80, 80, 90, 90, 100, 50, 40, 30];
+          const chosen = samplePool[Math.floor(Math.random() * samplePool.length)];
+          const simTranscript = chosen >= 80 ? state.targetWord : (chosen >= 50 ? state.targetWord.slice(0, -1) : '...');
+          displayScoreResult(chosen, simTranscript, '模擬評測示範');
+          showToast(`模擬評測完成：獲得 ${chosen} 分！`, 'success');
+        }
+      }, 100);
+    }
+
+    // =========================================================================
+    // 8. 事件監聽綁定
+    // =========================================================================
+    // Mobile menu toggle
+    el.mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = el.mobileMenu.classList.toggle('hidden');
+      el.menuIconOpen.classList.toggle('hidden', !isHidden);
+      el.menuIconClose.classList.toggle('hidden', isHidden);
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        el.mobileMenu.classList.add('hidden');
+        el.menuIconOpen.classList.remove('hidden');
+        el.menuIconClose.classList.add('hidden');
+      });
+    });
+
+    // Hero demo audio & quick tags
+    el.heroDemoSpeak.addEventListener('click', () => speakWord('coin'));
+    document.querySelectorAll('.quick-tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.quickTag;
+        state.activeCategory = '全部';
+        state.searchQuery = '';
+        el.tagSearch.value = '';
+        renderCategoryFilters();
+        selectPhonics(id);
+        document.getElementById('phonics-lab').scrollIntoView({ behavior: 'smooth' });
+        showToast(`已切換至「${getSelectedPhonics().title}」`, 'info');
+      });
+    });
+
+    // Category filter delegation
+    el.categoryFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-filter-btn');
+      if (!btn) return;
+      state.activeCategory = btn.dataset.category;
+      renderCategoryFilters();
+      renderPhonicsTags();
+    });
+
+    // Search input
+    el.tagSearch.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderPhonicsTags();
+    });
+
+    // Phonics tag click delegation
+    el.phonicsTagsGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.phonics-tag');
+      if (!btn) return;
+      selectPhonics(btn.dataset.phonicsId);
+      showToast(`已生成「${getSelectedPhonics().label}」的 ${state.currentWords.length} 個例字`, 'success');
+    });
+
+    // Random phonics tag
+    el.randomTagBtn.addEventListener('click', () => {
+      const randomItem = PHONICS_DATA[Math.floor(Math.random() * PHONICS_DATA.length)];
+      state.activeCategory = '全部';
+      state.searchQuery = '';
+      el.tagSearch.value = '';
+      renderCategoryFilters();
+      selectPhonics(randomItem.id, true);
+      showToast(`隨機抽中「${randomItem.title}」`, 'info');
+    });
+
+    // Shuffle current words
+    el.shuffleWordsBtn.addEventListener('click', () => {
+      selectPhonics(state.selectedPhonicsId, true);
+      showToast('已重新隨機排列 12 個例字', 'info');
+    });
+
+    // Speak all words sequentially
+    el.speakAllBtn.addEventListener('click', () => {
+      if (speakAllTimerId) {
+        clearTimeout(speakAllTimerId);
+        speakAllTimerId = null;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('已停止連續朗讀', 'info');
+        return;
+      }
+      showToast(`開始連續朗讀 ${state.currentWords.length} 個例字`, 'info');
+      let idx = 0;
+      const playNext = () => {
+        if (idx >= state.currentWords.length) {
+          speakAllTimerId = null;
+          return;
+        }
+        const [w, zh] = state.currentWords[idx];
+        state.targetWord = w;
+        state.targetWordZh = zh;
+        renderSelectedPhonicsPanel();
+        renderTargetWord();
+        speakWord(w);
+        idx++;
+        speakAllTimerId = setTimeout(playNext, 1300);
+      };
+      playNext();
+    });
+
+    // Word card click delegation (select target or speak)
+    el.wordsGrid.addEventListener('click', (e) => {
+      const speakBtn = e.target.closest('.speak-word-btn');
+      if (speakBtn) {
+        e.stopPropagation();
+        speakWord(speakBtn.dataset.speakWord);
+        return;
+      }
+      const card = e.target.closest('.word-card');
+      if (!card) return;
+      state.targetWord = card.dataset.word;
+      state.targetWordZh = card.dataset.zh;
+      renderSelectedPhonicsPanel();
+      renderTargetWord();
+      speakWord(state.targetWord);
+    });
+
+    // Target word speak
+    el.targetSpeakBtn.addEventListener('click', () => speakWord(state.targetWord));
+
+    // Recording duration selector
+    document.querySelectorAll('.duration-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.isRecording) return;
+        state.recordDuration = Number(btn.dataset.duration);
+        document.querySelectorAll('.duration-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+        btn.classList.remove('text-slate-600');
+        el.recordTimer.textContent = `0.0 / ${state.recordDuration.toFixed(1)}s`;
+      });
+    });
+
+    // Recording & playback controls
+    el.recordBtn.addEventListener('click', startRealRecording);
+    el.simulateRecordBtn.addEventListener('click', startSimulatedRecording);
+    el.playbackBtn.addEventListener('click', () => {
+      if (!state.audioUrl) return;
+      const audio = new Audio(state.audioUrl);
+      audio.play().catch(() => showToast('無法播放錄音檔', 'error'));
+    });
+
+    // Clear history
+    el.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      try { localStorage.removeItem('phonicslab_history'); } catch (e) {}
+      renderHistory();
+      showToast('已清除練習紀錄', 'info');
+    });
+
+    // Init on load
+    window.addEventListener('resize', resizeWaveformCanvas);
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryFilters();
+      selectPhonics('oi');
+      renderScoreScale(null);
+      renderHistory();
+      resizeWaveformCanvas();
+    });
+  </script>
+</body>
+</html>
